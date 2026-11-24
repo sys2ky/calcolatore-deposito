@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calcolatore Conto Deposito</title>
+
+<link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css" />
+<script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
+
+
+ 
+  <script type="module" src="https://pyscript.net"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; line-height: 1.5; }
+    .campo { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; }
+    input[type="number"] { width: 100%; padding: 8px; box-sizing: border-box; font-size: 16px; }
+    button { width: 100%; padding: 10px; font-size: 16px; background: #0056b3; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #004494; }
+    #risultato { margin-top: 20px; padding: 14px; background: #f4f6f8; border-radius: 6px; display: none; }
+  </style>
+</head>
+<body>
+
+  <h2>Calcolo Rendimento Conto Deposito</h2>
+
+  <div class="campo">
+    <label for="capitale">Capitale vincolato (€)</label>
+    <input type="number" id="capitale" value="10000" min="1" step="100">
+  </div>
+
+  <div class="campo">
+    <label for="tasso">Tasso di interesse annuo lordo (%)</label>
+    <input type="number" id="tasso" value="3.5" min="0" step="0.05">
+  </div>
+
+  <div class="campo">
+    <label for="mesi">Durata del vincolo (mesi)</label>
+    <input type="number" id="mesi" value="12" min="1" step="1">
+  </div>
+
+  <div class="campo">
+    <label>
+      <input type="checkbox" id="bollo" checked>
+      Applica imposta di bollo (0,20% annuo)
+    </label>
+  </div>
+
+  <button id="btn-calcola">Calcola guadagno netto</button>
+
+  <div id="risultato"></div>
+
+  <script type="mpy">
+    from pyscript import when, document
+
+    @when("click", "#btn-calcola")
+    def calcola_rendimento(event):
+        # 1. Legge i valori dai campi HTML e li converte in numeri
+        capitale = float(document.getElementById("capitale").value or 0)
+        tasso_lordo = float(document.getElementById("tasso").value or 0)
+        mesi = int(document.getElementById("mesi").value or 0)
+        applica_bollo = document.getElementById("bollo").checked
+
+        # 2. Esegue i calcoli finanziari
+        anni = mesi / 12
+        interessi_lordi = capitale * (tasso_lordo / 100) * anni
+        ritenuta_fiscale = interessi_lordi * 0.26  # Tassazione al 26%
+        imposta_bollo = (capitale * 0.002 * anni) if applica_bollo else 0.0
+
+        guadagno_netto = interessi_lordi - ritenuta_fiscale - imposta_bollo
+        totale_finale = capitale + guadagno_netto
+
+        # 3. Mostra il risultato nella pagina HTML
+        box = document.getElementById("risultato")
+        box.style.display = "block"
+        box.innerHTML = f"""
+            <strong>Riepilogo a scadenza ({mesi} mesi):</strong><br>
+            Interessi lordi: {interessi_lordi:.2f} €<br>
+            Ritenuta fiscale (26%): -{ritenuta_fiscale:.2f} €<br>
+            Imposta di bollo: -{imposta_bollo:.2f} €<br>
+            <hr>
+            <strong>Guadagno netto: {guadagno_netto:.2f} €</strong><br>
+            Capitale + guadagno netto: <strong>{totale_finale:.2f} €</strong>
+        """
+  </script>
+
+</body>
+</html>
